@@ -13,6 +13,9 @@ services:
       DB_USER: appuser
       PORT: 4000
       CORS_ORIGIN: http://localhost:3000
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
     ports:
       - "4000:4000"
     networks:
@@ -37,3 +40,6 @@ services:
 networks:
   backend-net:
     external: true
+
+volumes:
+  uploads_data:

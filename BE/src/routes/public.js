@@ -19,16 +19,16 @@ router.get('/:slug', async (req, res, next) => {
     const tenant = await prisma.tenant.findFirst({
       where: { slug: req.params.slug, isActive: true },
       select: {
-        id: true, name: true, slug: true, logoUrl: true, primaryColor: true, theme: true,
+        id: true, name: true, slug: true, logoUrl: true, coverImageUrl: true, primaryColor: true, theme: true,
         properties: {
           where: { isActive: true },
           orderBy: { name: 'asc' },
           select: {
-            id: true, name: true, description: true, address: true, city: true, country: true, phone: true,
+            id: true, name: true, description: true, imageUrl: true, address: true, city: true, country: true, phone: true,
             rooms: {
               where: { isActive: true },
               orderBy: { name: 'asc' },
-              select: { id: true, name: true, roomType: true, description: true, capacity: true, basePrice: true, currency: true }
+              select: { id: true, name: true, roomType: true, description: true, imageUrl: true, capacity: true, basePrice: true, currency: true }
             }
           }
         }
@@ -60,7 +60,7 @@ router.get('/:slug/availability', async (req, res, next) => {
           }
         }
       },
-      include: { property: { select: { id: true, name: true, city: true, country: true } } },
+      include: { property: { select: { id: true, name: true, city: true, country: true, imageUrl: true } } },
       orderBy: [{ property: { name: 'asc' } }, { name: 'asc' }]
     });
     res.json(rooms);

@@ -52,6 +52,65 @@ FE and BE each have their own Dockerfile and can be built/deployed independently
 - Customer requests are created as `PENDING`; tenant admins and managers can accept or decline them from **Bookings**. Availability excludes pending, confirmed, and checked-in bookings.
 - Tenant staff manage properties, rooms, guest records, and manually-created bookings in their workspace. The tenant customer-site URL is available in the workspace sidebar.
 - Platform admins sign in with the seeded platform account and use **Tenants** to create tenant owners, enable/disable tenant workspaces, and update customer-site branding and URL slugs.
+- Tenant admins and managers can upload a site logo and cover image from **Website**, plus one image per property and room. JPEG, PNG, and WebP files up to 5 MB are supported; uploads are stored in the `uploads_data` Docker volume.
+- When upgrading an existing deployment, run `docker compose exec be npx prisma db push` to add the new image URL fields. Back up `uploads_data` along with the database.
 
 ## Important production work
 Before public production use, configure HTTPS, strong secrets, backups, rate limiting, email delivery, payment provider integration, audit logging, monitoring, and a proper domain/subdomain routing strategy. This is a functional MVP foundation, not a certified payment or accounting system.
+
+### If you change backend code (BE)
+For changes to routes, controllers, middleware, or services:
+
+```bash
+docker compose restart be
+```
+
+
+### If you change frontend code (FE)
+
+```bash
+docker compose restart fe
+```
+
+
+### If you change dependencies or Docker configuration
+#### Rebuild the containers:
+
+```bash
+docker compose up -d --build
+```
+
+### To rebuild only one service:
+
+```bash
+docker compose up -d --build be
+```
+
+or
+
+```bash
+docker compose up -d --build fe
+```
+
+
+### If you change Prisma schema
+Run:
+
+```bash
+docker compose exec be npx prisma db push
+docker compose exec be npx prisma generate
+docker compose restart be
+```
+
+### View logs
+Backend:
+
+```bash
+docker compose logs -f be
+```
+
+Frontend:
+
+```bash
+docker compose logs -f fe
+```

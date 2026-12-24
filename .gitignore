@@ -8,6 +8,7 @@ FE/out/
 **/build/
 coverage/
 .vercel/
+BE/uploads/
 
 # Local environment files (keep example templates)
 .env
