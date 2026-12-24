@@ -1,0 +1,11 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {api} from '../../lib/api';
+export default function Dashboard(){
+ const [data,setData]=useState(null),[error,setError]=useState('');
+ useEffect(()=>{api('/dashboard').then(setData).catch(e=>setError(e.message))},[]);
+ const money=n=>new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',maximumFractionDigits:0}).format(n||0);
+ if(error)return <div className="alert alert-danger">{error}. Please sign in again.</div>;
+ if(!data)return <p className="text-secondary">Loading dashboard…</p>;
+ return <><div className="d-flex justify-content-between align-items-center mb-4"><div><div className="text-secondary small">WORKSPACE / OVERVIEW</div><h2 className="fw-bold mb-1">Dashboard</h2><p className="text-secondary mb-0">Here is what is happening at your homestay.</p></div><span className="badge text-bg-success">Live overview</span></div>{data.platform?<div className="panel"><h5>Platform administrator</h5><p className="text-secondary">Manage tenant accounts and their customer portals from the platform workspace.</p><a className="btn btn-primary" href="/dashboard/tenants">Manage tenants</a></div>:<><div className="row g-3 mb-4">{[['Properties',data.properties],['Rooms',data.rooms],['Total bookings',data.bookings],['Guests',data.guests],['Active bookings',data.activeBookings],['Payments received',money(data.revenue)]].map(([label,value])=><div className="col-12 col-sm-6 col-xl-4" key={label}><div className="panel h-100"><div className="text-secondary small mb-2">{label}</div><div className="stat-number">{value}</div></div></div>)}</div><div className="panel"><h5 className="fw-bold mb-3">Recent bookings</h5><div className="table-responsive"><table className="table"><thead><tr><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Total</th></tr></thead><tbody>{(data.recentBookings||[]).map(b=><tr key={b.id}><td>{b.guest.fullName}</td><td>{b.room.name}</td><td>{new Date(b.checkIn).toLocaleDateString()}</td><td>{new Date(b.checkOut).toLocaleDateString()}</td><td><span className="badge text-bg-light">{b.status}</span></td><td>{money(Number(b.totalAmount))}</td></tr>)}</tbody></table>{!data.recentBookings?.length&&<p className="text-secondary mb-0">No bookings yet.</p>}</div></div></>}</>
+}

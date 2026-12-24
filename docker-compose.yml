@@ -1,0 +1,39 @@
+services:
+  be:
+    build:
+      context: ./BE
+    container_name: homestay-be
+    restart: unless-stopped
+    env_file:
+      - ./BE/.env
+    environment:
+      DB_HOST: mysql-db
+      DB_PORT: 3306
+      DB_NAME: appdb
+      DB_USER: appuser
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:3000
+    ports:
+      - "4000:4000"
+    networks:
+      - backend-net
+
+  fe:
+    build:
+      context: ./FE
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api
+    container_name: homestay-fe
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - be
+    networks:
+      - backend-net
+
+networks:
+  backend-net:
+    external: true
